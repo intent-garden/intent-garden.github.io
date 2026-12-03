@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 COPY = {
     'ru': {
         'title': 'Intent Garden — экосистема проектов',
-        'description': 'Decima, DragonFly, Liza, WUI и VideoGrace: вычисления, язык, интерфейсы и связь. Карта проектов Intent Garden / Rulerom.',
+        'description': 'Decima, DragonFly, Liza, WUI, VideoGrace, Китобой и True Mile: вычисления, инструменты и прикладные продукты. Карта проектов Intent Garden / Rulerom.',
         'skip': 'К содержимому', 'navigation': 'Навигация', 'projects_label': 'Проекты',
         'headline': 'Идеи становятся<br><em>инструментами.</em>',
-        'intro': 'Вычисления, язык, интерфейсы и связь. Пять проектов, которые развиваются рядом и помогают проверять друг друга.',
+        'intro': 'Вычисления, язык, интерфейсы, связь, биржевая торговля и дневник водителя. Семь проектов в одной экосистеме.',
         'map_label': 'Интерактивная карта экосистемы', 'use_label': 'Применение', 'ideas_label': 'Идеи и эксперименты',
         'map_hint': 'Выберите проект на карте',
         'inspector_note': 'Связи имеют разный смысл: общее ядро, инструменты, развитие контрактов или прикладной эксперимент.',
@@ -31,10 +31,10 @@ COPY = {
     },
     'en': {
         'title': 'Intent Garden — a connected ecosystem',
-        'description': 'Decima, DragonFly, Liza, WUI and VideoGrace: computation, language, interfaces and communication. The Intent Garden / Rulerom project map.',
+        'description': 'Decima, DragonFly, Liza, WUI, VideoGrace, Kitoboy and True Mile: computation, tools and applications. The Intent Garden / Rulerom project map.',
         'skip': 'Skip to content', 'navigation': 'Navigation', 'projects_label': 'Projects',
         'headline': 'Ideas grow<br><em>into tools.</em>',
-        'intro': 'Computation, language, interfaces and communication. Five connected projects, each helping test and develop the others.',
+        'intro': 'Computation, language, interfaces, communication, market trading and a driver’s logbook. Seven projects in one ecosystem.',
         'map_label': 'Interactive ecosystem map', 'use_label': 'Application', 'ideas_label': 'Ideas and experiments',
         'map_hint': 'Choose a project on the map',
         'inspector_note': 'Each connection has its own meaning: a shared core, tooling, evolving contracts or a practical experiment.',
@@ -65,6 +65,7 @@ POSITIONS = {
     'decima': (230, 140, 132, 60), 'dragonfly': (675, 130, 144, 63),
     'liza': (235, 355, 128, 62), 'wui': (675, 355, 118, 62),
     'videograce': (450, 565, 177, 66),
+    'kitoboy': (230, 770, 145, 62), 'truemile': (675, 770, 145, 62),
 }
 PATHS = [
     'M365 139 C420 145 469 118 528 126',
@@ -72,6 +73,7 @@ PATHS = [
     'M332 182 C412 220 513 264 585 313',
     'M263 414 C287 461 316 500 354 513',
     'M646 416 C620 462 588 496 550 513',
+    'M106 171 C12 290 12 638 136 724',
 ]
 
 
@@ -123,9 +125,9 @@ def diagram(data, language):
                      f'<path class="node-shape" d="{shape}"/>'
                      f'<text class="node-name" text-anchor="middle" y="-1">{escape(project["label"])}</text>'
                      f'<text class="node-role" text-anchor="middle" y="24">{escape(text["role"])}</text></a>')
-    description = ('Decima связана с DragonFly, Liza и WUI; Liza и WUI связаны с VideoGrace.' if language == 'ru' else
-                   'Decima connects to DragonFly, Liza and WUI; Liza and WUI connect to VideoGrace.')
-    return (f'<svg viewBox="0 0 900 650" role="group" aria-labelledby="map-title map-description" xmlns="http://www.w3.org/2000/svg">'
+    description = ('Decima связана с DragonFly, Liza, WUI и Китобоем; Liza и WUI связаны с VideoGrace. True Mile — самостоятельный проект экосистемы.' if language == 'ru' else
+                   'Decima connects to DragonFly, Liza, WUI and Kitoboy; Liza and WUI connect to VideoGrace. True Mile is an independent ecosystem project.')
+    return (f'<svg viewBox="0 0 900 870" role="group" aria-labelledby="map-title map-description" xmlns="http://www.w3.org/2000/svg">'
             f'<title id="map-title">{COPY[language]["map_label"]}</title><desc id="map-description">{description}</desc>'
             f'<defs>{markers}</defs>{"".join(edges)}{"".join(nodes)}</svg>')
 
@@ -135,8 +137,10 @@ def build(destination):
         raise ValueError('Choose an output directory outside the sources')
     data = json.loads((ROOT / 'content/ecosystem.json').read_text())
     ids = [p['id'] for p in data['projects']]
-    if len(set(ids)) != len(ids) or len(ids) != 5:
-        raise ValueError('Expected five unique ecosystem projects')
+    if not ids or len(set(ids)) != len(ids):
+        raise ValueError('Expected unique ecosystem project IDs')
+    if set(ids) != set(POSITIONS):
+        raise ValueError('Projects and diagram positions must agree')
     if len(data['connections']) != len(PATHS):
         raise ValueError('Diagram connections and geometry must agree')
     for edge in data['connections']:

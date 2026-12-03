@@ -1,7 +1,7 @@
 # Intent Garden website
 
 The public ecosystem map for Intent Garden / Rulerom: Decima‑8, DragonFly,
-Liza, WUI and VideoGrace. Russian and English pages share one project dataset.
+Liza, WUI, VideoGrace, Kitoboy and True Mile. Russian and English pages share one project dataset.
 
 ## Build and preview
 
